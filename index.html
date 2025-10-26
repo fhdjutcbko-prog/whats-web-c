@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Clone - دردشة جماعية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #111b21;
+            color: #e9edef;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* شاشة الدخول */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #075e54 0%, #128c7e 100%);
+        }
+
+        .login-container {
+            background: #2a3942;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .app-title {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #25d366;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #1f2c33;
+            color: #e9edef;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #25d366;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #25d366;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #128c7e;
+        }
+
+        button.secondary {
+            background: #2a3942;
+            border: 1px solid #25d366;
+        }
+
+        /* الشاشة الرئيسية */
+        #main-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* الهيدر */
+        .header {
+            background: #202c33;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3942;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #25d366;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-button {
+            background: none;
+            border: none;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .header-button:hover {
+            background: #2a3942;
+        }
+
+        /* علامات التبويب */
+        .tabs {
+            display: flex;
+            background: #202c33;
+            border-bottom: 1px solid #2a3942;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: #25d366;
+            color: #25d366;
+        }
+
+        /* المحتوى */
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            background: #111b21;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* قائمة المحادثات */
+        .chat-item, .contact-item {
+            display: flex;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2a3942;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .chat-item:hover, .contact-item:hover {
+            background: #1f2c33;
+        }
+
+        .chat-avatar, .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #25d366;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .chat-info, .contact-info {
+            flex: 1;
+        }
+
+        .chat-name, .contact-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .last-message, .contact-status {
+            color: #8696a0;
+            font-size: 14px;
+        }
+
+        .chat-time {
+            color: #8696a0;
+            font-size: 12px;
+        }
+
+        /* شاشة المحادثة */
+        #chat-window {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .chat-header {
+            background: #202c33;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #2a3942;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #0b141a;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23111b21' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            background: #005c4b;
+            margin-left: auto;
+            border-top-right-radius: 0;
+        }
+
+        .message.received {
+            background: #202c33;
+            margin-right: auto;
+            border-top-left-radius: 0;
+        }
+
+        .message-sender {
+            font-size: 12px;
+            color: #25d366;
+            margin-bottom: 3px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #8696a0;
+            text-align: left;
+            margin-top: 5px;
+        }
+
+        .input-area {
+            background: #202c33;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            background: #2a3942;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            color: #e9edef;
+            font-size: 15px;
+        }
+
+        .send-button {
+            background: #25d366;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 20px;
+        }
+
+        /* شاشة إضافة جهة اتصال */
+        #add-contact-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            background: #111b21;
+        }
+
+        .add-contact-container {
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* شريط الحالة السفلية */
+        .status-bar {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: #25d366;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        /* التخصيص للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .login-container {
+                margin: 20px;
+                padding: 30px 20px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة الدخول -->
+    <div id="login-screen">
+        <div class="login-container">
+            <h1 class="app-title">📱 WhatsApp Clone</h1>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="أدخل اسمك" required>
+                <input type="tel" id="phone" placeholder="أدخل رقم هاتفك" required>
+                <select id="user-avatar">
+                    <option value="">اختر صورة رمزية</option>
+                    <option value="👨">👨 رجل</option>
+                    <option value="👩">👩 امرأة</option>
+                    <option value="👦">👦 ولد</option>
+                    <option value="👧">👧 بنت</option>
+                    <option value="🧔">🧔 رجل بلحية</option>
+                    <option value="👨‍💼">👨‍💼 رجل أعمال</option>
+                    <option value="👩‍💼">👩‍💼 سيدة أعمال</option>
+                </select>
+            </div>
+            <button onclick="login()">بدء الدردشة</button>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="main-screen">
+        <div class="header">
+            <div class="user-info">
+                <div class="user-avatar" id="current-user-avatar">U</div>
+                <div>
+                    <div id="current-user-name">المستخدم</div>
+                    <div style="font-size: 12px; color: #8696a0;">متصل</div>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <button class="header-button secondary" onclick="showAddContactScreen()">+ جهة اتصال</button>
+                <button class="header-button" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('chats')">المحادثات</div>
+            <div class="tab" onclick="switchTab('contacts')">جهات الاتصال</div>
+            <div class="tab" onclick="switchTab('status')">الحالة</div>
+        </div>
+
+        <!-- محتوى علامات التبويب -->
+        <div class="tab-content active" id="chats-tab">
+            <div class="chats-list" id="chats-list">
+                <!-- سيتم ملء المحادثات ديناميكياً -->
+            </div>
+        </div>
+
+        <div class="tab-content" id="contacts-tab">
+            <div class="contacts-list" id="contacts-list">
+                <!-- سيتم ملء جهات الاتصال ديناميكياً -->
+            </div>
+        </div>
+
+        <div class="tab-content" id="status-tab">
+            <div style="padding: 20px; text-align: center;">
+                <h3>الحالة</h3>
+                <p>لا توجد تحديثات حالة</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المحادثة -->
+    <div id="chat-window">
+        <div class="chat-header">
+            <button class="back-button" onclick="showMainScreen()">←</button>
+            <div class="user-avatar" id="chat-with-avatar">U</div>
+            <div>
+                <div id="chat-with-name">المستخدم</div>
+                <div style="font-size: 12px; color: #8696a0;">متصل</div>
+            </div>
+        </div>
+
+        <div class="messages-container" id="messages-container">
+            <!-- سيتم ملء الرسائل ديناميكياً -->
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="message-input" id="message-input" placeholder="اكتب رسالة..." onkeypress="handleKeyPress(event)">
+            <button class="send-button" onclick="sendMessage()">↑</button>
+        </div>
+    </div>
+
+    <!-- شاشة إضافة جهة اتصال -->
+    <div id="add-contact-screen">
+        <div class="header">
+            <button class="back-button" onclick="showMainScreen()">←</button>
+            <div style="flex: 1; text-align: center;">إضافة جهة اتصال</div>
+        </div>
+
+        <div class="add-contact-container">
+            <input type="text" id="contact-name" placeholder="اسم جهة الاتصال">
+            <input type="tel" id="contact-phone" placeholder="رقم الهاتف">
+            <select id="contact-avatar">
+                <option value="">اختر صورة رمزية</option>
+                <option value="👨">👨 رجل</option>
+                <option value="👩">👩 امرأة</option>
+                <option value="👦">👦 ولد</option>
+                <option value="👧">👧 بنت</option>
+                <option value="🧔">🧔 رجل بلحية</option>
+                <option value="👨‍💼">👨‍💼 رجل أعمال</option>
+                <option value="👩‍💼">👩‍💼 سيدة أعمال</option>
+            </select>
+            <button onclick="addContact()">إضافة جهة اتصال</button>
+        </div>
+    </div>
+
+    <!-- شريط الحالة -->
+    <div class="status-bar" id="status-bar">جاري الاتصال...</div>
+
+    <script>
+        // بيانات التطبيق
+        let currentUser = null;
+        let currentChat = null;
+        let users = [];
+        let chats = [];
+        let contacts = [];
+
+        // عناصر DOM
+        const loginScreen = document.getElementById('login-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const chatWindow = document.getElementById('chat-window');
+        const addContactScreen = document.getElementById('add-contact-screen');
+        const chatsList = document.getElementById('chats-list');
+        const contactsList = document.getElementById('contacts-list');
+        const messagesContainer = document.getElementById('messages-container');
+        const statusBar = document.getElementById('status-bar');
+
+        // قاعدة البيانات المحلية
+        const database = {
+            users: JSON.parse(localStorage.getItem('whatsappUsers')) || [
+                { id: 1, name: 'أحمد', phone: '1234567890', avatar: '👨' },
+                { id: 2, name: 'محمد', phone: '0987654321', avatar: '🧔' },
+                { id: 3, name: 'فاطمة', phone: '5555555555', avatar: '👩' },
+                { id: 4, name: 'سارة', phone: '4444444444', avatar: '👩‍💼' }
+            ],
+            messages: JSON.parse(localStorage.getItem('whatsappMessages')) || [],
+            contacts: JSON.parse(localStorage.getItem('whatsappContacts')) || []
+        };
+
+        // الدخول إلى التطبيق
+        function login() {
+            const username = document.getElementById('username').value;
+            const phone = document.getElementById('phone').value;
+            const avatar = document.getElementById('user-avatar').value;
+
+            if (!username || !phone || !avatar) {
+                alert('يرجى إدخال جميع البيانات المطلوبة');
+                return;
+            }
+
+            // البحث عن المستخدم أو إنشاء جديد
+            let user = database.users.find(u => u.phone === phone);
+            if (!user) {
+                user = {
+                    id: Date.now(),
+                    name: username,
+                    phone: phone,
+                    avatar: avatar
+                };
+                database.users.push(user);
+                saveToLocalStorage();
+            } else {
+                // تحديث بيانات المستخدم إذا كان موجوداً
+                user.name = username;
+                user.avatar = avatar;
+                saveToLocalStorage();
+            }
+
+            currentUser = user;
+
+            // تحديث واجهة المستخدم
+            document.getElementById('current-user-name').textContent = currentUser.name;
+            document.getElementById('current-user-avatar').textContent = currentUser.avatar;
+
+            // الانتقال إلى الشاشة الرئيسية
+            loginScreen.style.display = 'none';
+            mainScreen.style.display = 'flex';
+
+            // محاكاة الاتصال بالسيرفر
+            simulateServerConnection();
+            
+            // تحميل البيانات
+            loadContacts();
+            loadChats();
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            mainScreen.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            
+            // إعادة تعيين الحقول
+            document.getElementById('username').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('user-avatar').value = '';
+        }
+
+        // حفظ البيانات في localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('whatsappUsers', JSON.stringify(database.users));
+            localStorage.setItem('whatsappMessages', JSON.stringify(database.messages));
+            localStorage.setItem('whatsappContacts', JSON.stringify(database.contacts));
+        }
+
+        // تبديل علامات التبويب
+        function switchTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إلغاء تنشيط جميع علامات التبويب
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إظهار المحتوى المطلوب
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // تنشيط علامة التبويب
+            event.target.classList.add('active');
+        }
+
+        // محاكاة اتصال السيرفر
+        function simulateServerConnection() {
+            statusBar.textContent = '🟢 متصل';
+            statusBar.style.background = '#25d366';
+
+            // محاكاة وصول رسائل جديدة
+            setInterval(() => {
+                if (Math.random() > 0.8 && contacts.length > 0 && currentUser) {
+                    const randomContact = contacts[Math.floor(Math.random() * contacts.length)];
+                    const chatId = getChatId(currentUser.id, randomContact.id);
+                    
+                    const newMessage = {
+                        id: Date.now(),
+                        chatId: chatId,
+                        senderId: randomContact.id,
+                        content: getRandomMessage(),
+                        timestamp: new Date(),
+                        type: 'text'
+                    };
+                    
+                    database.messages.push(newMessage);
+                    saveToLocalStorage();
+                    
+                    if (currentChat && currentChat.id === chatId) {
+                        displayMessage(newMessage);
+                    }
+                    
+                    updateChatsList();
+                }
+            }, 15000);
+        }
+
+        // رسائل عشوائية للمحاكاة
+        function getRandomMessage() {
+            const messages = [
+                'مرحبا!',
+                'كيف الحال؟',
+                'هل أنت متاح الآن؟',
+                'شكراً لك',
+                'حسناً، أراك لاحقاً',
+                'ممتاز!',
+                'هل يمكنك مساعدتي؟',
+                'أتفق معك',
+                'مساء الخير',
+                'تصبح على خير',
+                'ما الجديد؟',
+                'هل رأيت الأخبار؟',
+                'أنا في الطريق',
+                'نلتقي بعد قليل'
+            ];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        // تحميل جهات الاتصال
+        function loadContacts() {
+            contacts = database.users.filter(user => user.id !== currentUser.id);
+            updateContactsList();
+        }
+
+        // تحديث قائمة جهات الاتصال
+        function updateContactsList() {
+            contactsList.innerHTML = '';
+            
+            contacts.forEach(contact => {
+                const contactItem = document.createElement('div');
+                contactItem.className = 'contact-item';
+                contactItem.onclick = () => startChat(contact);
+                
+                contactItem.innerHTML = `
+                    <div class="contact-avatar">${contact.avatar}</div>
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-status">${contact.phone}</div>
+                    </div>
+                `;
+                
+                contactsList.appendChild(contactItem);
+            });
+        }
+
+        // تحميل قائمة المحادثات
+        function loadChats() {
+            chats = [];
+            
+            // إنشاء محادثات مع جميع جهات الاتصال
+            contacts.forEach(contact => {
+                const chatId = getChatId(currentUser.id, contact.id);
+                const chatMessages = database.messages.filter(m => m.chatId === chatId);
+                
+                const lastMessage = chatMessages[chatMessages.length - 1];
+                
+                chats.push({
+                    id: chatId,
+                    contactId: contact.id,
+                    contactName: contact.name,
+                    contactAvatar: contact.avatar,
+                    lastMessage: lastMessage ? lastMessage.content : 'بدء محادثة جديدة',
+                    lastMessageTime: lastMessage ? lastMessage.timestamp : new Date(),
+                    unread: 0
+                });
+            });
+            
+            updateChatsList();
+        }
+
+        // الحصول على معرف محادثة فريد
+        function getChatId(user1Id, user2Id) {
+            return [user1Id, user2Id].sort().join('_');
+        }
+
+        // تحديث قائمة المحادثات
+        function updateChatsList() {
+            chatsList.innerHTML = '';
+            
+            chats.sort((a, b) => new Date(b.lastMessageTime) - new Date(a.lastMessageTime));
+            
+            chats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                chatItem.onclick = () => openChat(chat);
+                
+                chatItem.innerHTML = `
+                    <div class="chat-avatar">${chat.contactAvatar}</div>
+                    <div class="chat-info">
+                        <div class="chat-name">${chat.contactName}</div>
+                        <div class="last-message">${chat.lastMessage}</div>
+                    </div>
+                    <div class="chat-time">${formatTime(chat.lastMessageTime)}</div>
+                `;
+                
+                chatsList.appendChild(chatItem);
+            });
+        }
+
+        // بدء محادثة جديدة
+        function startChat(contact) {
+            const chatId = getChatId(currentUser.id, contact.id);
+            
+            let chat = chats.find(c => c.id === chatId);
+            if (!chat) {
+                chat = {
+                    id: chatId,
+                    contactId: contact.id,
+                    contactName: contact.name,
+                    contactAvatar: contact.avatar,
+                    lastMessage: 'بدء محادثة جديدة',
+                    lastMessageTime: new Date(),
+                    unread: 0
+                };
+                chats.push(chat);
+                updateChatsList();
+            }
+            
+            openChat(chat);
+        }
+
+        // فتح نافذة المحادثة
+        function openChat(chat) {
+            currentChat = chat;
+            
+            document.getElementById('chat-with-name').textContent = chat.contactName;
+            document.getElementById('chat-with-avatar').textContent = chat.contactAvatar;
+            
+            mainScreen.style.display = 'none';
+            chatWindow.style.display = 'flex';
+            
+            loadMessages();
+        }
+
+        // العودة إلى الشاشة الرئيسية
+        function showMainScreen() {
+            chatWindow.style.display = 'none';
+            addContactScreen.style.display = 'none';
+            mainScreen.style.display = 'flex';
+            currentChat = null;
+        }
+
+        // إظهار شاشة إضافة جهة اتصال
+        function showAddContactScreen() {
+            mainScreen.style.display = 'none';
+            addContactScreen.style.display = 'flex';
+        }
+
+        // إضافة جهة اتصال جديدة
+        function addContact() {
+            const name = document.getElementById('contact-name').value;
+            const phone = document.getElementById('contact-phone').value;
+            const avatar = document.getElementById('contact-avatar').value;
+
+            if (!name || !phone || !avatar) {
+                alert('يرجى إدخال جميع البيانات المطلوبة');
+                return;
+            }
+
+            // التحقق من عدم وجود جهة اتصال بنفس الرقم
+            if (database.users.find(u => u.phone === phone)) {
+                alert('جهة الاتصال موجودة مسبقاً');
+                return;
+            }
+
+            const newContact = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                avatar: avatar
+            };
+
+            database.users.push(newContact);
+            saveToLocalStorage();
+
+            // إعادة تحميل جهات الاتصال
+            loadContacts();
+            loadChats();
+
+            // العودة للشاشة الرئيسية
+            showMainScreen();
+
+            // مسح الحقول
+            document.getElementById('contact-name').value = '';
+            document.getElementById('contact-phone').value = '';
+            document.getElementById('contact-avatar').value = '';
+
+            alert('تم إضافة جهة الاتصال بنجاح!');
+        }
+
+        // تحميل الرسائل
+        function loadMessages() {
+            messagesContainer.innerHTML = '';
+            
+            const chatMessages = database.messages.filter(m => m.chatId === currentChat.id);
+            
+            chatMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            chatMessages.forEach(message => {
+                displayMessage(message);
+            });
+            
+            scrollToBottom();
+        }
+
+        // عرض رسالة
+        function displayMessage(message) {
+            const messageDiv = document.createElement('div');
+            const isSent = message.senderId === currentUser.id;
+            const sender = database.users.find(u => u.id === message.senderId);
+            
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            
+            let messageHTML = '';
+            if (!isSent) {
+                messageHTML += `<div class="message-sender">${sender.name}</div>`;
+            }
+            
+            messageHTML += `
+                <div>${message.content}</div>
+                <div class="message-time">${formatTime(message.timestamp)}</div>
+            `;
+            
+            messageDiv.innerHTML = messageHTML;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // إرسال رسالة
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const content = messageInput.value.trim();
+            
+            if (!content || !currentChat) return;
+            
+            const newMessage = {
+                id: Date.now(),
+                chatId: currentChat.id,
+                senderId: currentUser.id,
+                content: content,
+                timestamp: new Date(),
+                type: 'text'
+            };
+            
+            database.messages.push(newMessage);
+            saveToLocalStorage();
+            displayMessage(newMessage);
+            
+            // تحديث آخر رسالة في المحادثة
+            const chat = chats.find(c => c.id === currentChat.id);
+            if (chat) {
+                chat.lastMessage = content;
+                chat.lastMessageTime = new Date();
+            }
+            
+            messageInput.value = '';
+            updateChatsList();
+        }
+
+        // التعامل مع ضغط الزر Enter
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // التمرير إلى الأسفل
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // تنسيق الوقت
+        function formatTime(date) {
+            if (!(date instanceof Date)) {
+                date = new Date(date);
+            }
+            return date.toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // تهيئة التطبيق
+        window.onload = function() {
+            // تحميل البيانات المحفوظة
+            if (localStorage.getItem('whatsappUsers')) {
+                database.users = JSON.parse(localStorage.getItem('whatsappUsers'));
+            }
+            if (localStorage.getItem('whatsappMessages')) {
+                database.messages = JSON.parse(localStorage.getItem('whatsappMessages'));
+            }
+            if (localStorage.getItem('whatsappContacts')) {
+                database.contacts = JSON.parse(localStorage.getItem('whatsappContacts'));
+            }
+        };
+    </script>
+</body>
+</html>
